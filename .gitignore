@@ -1,0 +1,9 @@
+# Compiled binaries from `go build`
+/vectorforge
+/cmd/vectorforge/vectorforge
+*.exe
+*.out
+*.test
+
+# Go build/test cache artifacts
+*.prof
