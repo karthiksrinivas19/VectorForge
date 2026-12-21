@@ -1,7 +1,8 @@
 package db 
 
-import "vectorforge/internal/storage"
+import "vectorforge/internal/vector"
 
 type DB struct {
-	store *storage.Store
+	name string
+	collections map[string]*vector.Collection
 }
