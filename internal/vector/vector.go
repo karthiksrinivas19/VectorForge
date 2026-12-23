@@ -60,3 +60,11 @@ func (c *Collection)GetVector(id string) (*Vector, error){
 	return c.Vectors[id], nil
 
 }
+
+func (c * Collection) Delete(id string) error {
+	if _, exists := c.Vectors[id] ; !exists {
+	return fmt.Errorf("Vector with id %q doesnt exists", id)
+	} 
+	delete(c.Vectors,id)
+	return nil
+}
