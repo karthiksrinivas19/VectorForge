@@ -52,3 +52,11 @@ func (c *Collection) Insert(id string, values []float64, metadata map[string]str
 	return id , nil
 
 }
+
+func (c *Collection)GetVector(id string) (*Vector, error){
+	if _, exists := c.Vectors[id] ; !exists {
+	return nil , fmt.Errorf("Vector with id %q", id)
+	}
+	return c.Vectors[id], nil
+
+}
