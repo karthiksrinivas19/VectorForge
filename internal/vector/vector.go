@@ -1,43 +1,52 @@
-package vector 
+package vector
 
 import (
 	"errors"
 	"fmt"
+	"math"
+	"sort"
 )
+
 type Vector struct {
-	Values []float64
+	Values   []float64
 	Metadata map[string]string
 }
 
 type Collection struct {
-	Name string 
-	Dim int
+	Name    string
+	Dim     int
 	Vectors map[string]*Vector
+}
+
+type ScoreCard struct {
+	ID      string
+	Vectors []float64
+	Score   float64
 }
 
 func NewCollection(name string, dim int) (*Collection, error) {
 
-	if name == ""{
+	if name == "" {
 		return nil, errors.New("collection name must not be empty")
 	}
-	if dim <=0 {
+	if dim <= 0 {
 		return nil, fmt.Errorf("dimension must be positive, got %d", dim)
 	}
-	return &Collection {
-		Name: name,
-		Dim: dim,
+	return &Collection{
+		Name:    name,
+		Dim:     dim,
 		Vectors: make(map[string]*Vector),
 	}, nil
 }
-func NewVector(values [] float64, metadata map[string]string) (*Vector) {
-	return &Vector {
-		Values: values,
-		Metadata: metadata,	
+func NewVector(values []float64, metadata map[string]string) *Vector {
+	return &Vector{
+		Values:   values,
+		Metadata: metadata,
 	}
 }
 
-func (c *Collection) Insert(id string, values []float64, metadata map[string]string)(string , error){
-	if id == ""{
+func (c *Collection) Insert(id string, values []float64, metadata map[string]string) (string, error) {
+	if id == "" {
 		return "", errors.New("collection name must not be empty")
 	}
 
@@ -48,23 +57,64 @@ func (c *Collection) Insert(id string, values []float64, metadata map[string]str
 		return "", fmt.Errorf("vector %q already exists", id)
 	}
 	v := NewVector(values, metadata)
-	c.Vectors[id] =v 
-	return id , nil
+	c.Vectors[id] = v
+	return id, nil
 
 }
 
-func (c *Collection)GetVector(id string) (*Vector, error){
-	if _, exists := c.Vectors[id] ; !exists {
-	return nil , fmt.Errorf("Vector with id %q", id)
+func (c *Collection) GetVector(id string) (*Vector, error) {
+	if _, exists := c.Vectors[id]; !exists {
+		return nil, fmt.Errorf("Vector with id %q", id)
 	}
 	return c.Vectors[id], nil
 
 }
 
-func (c * Collection) Delete(id string) error {
-	if _, exists := c.Vectors[id] ; !exists {
-	return fmt.Errorf("Vector with id %q doesnt exists", id)
-	} 
-	delete(c.Vectors,id)
+func (c *Collection) Delete(id string) error {
+	if _, exists := c.Vectors[id]; !exists {
+		return fmt.Errorf("Vector with id %q doesnt exists", id)
+	}
+	delete(c.Vectors, id)
 	return nil
+}
+
+func (c *Collection) TopkSearch(queryVector []float64, k int) ([]ScoreCard,error) {
+	if len(queryVector) != c.Dim {
+		return nil, fmt.Errorf("query has dimension %d, want %d", len(queryVector), c.Dim)
+	}
+	if k <= 0 {
+		return nil, fmt.Errorf("k must be positive, got %d", k)
+	}
+	results := make([]ScoreCard, 0, len(c.Vectors))
+	for id , v := range c.Vectors{
+		results = append(results, ScoreCard{id, v.Values, CosineSimilarity(v.Values, queryVector)})
+	}
+	
+	sort.Slice(results, func(i, j int) bool{
+		if results[i].Score == results[j].Score {
+			return results[i].ID < results[j].ID // stable tie-break
+		}
+		return results[i].Score > results[j].Score
+	})
+
+	if k > len(results) {
+		k = len(results)
+	}
+	return results[:k], nil
+}
+
+
+func  CosineSimilarity(a []float64, b []float64)float64 {
+	
+	var sum , normA, normB float64
+	for i := range a {
+		sum += a[i] * b[i]
+		normA += a[i] * a[i]
+		normB += b[i] * b[i]
+	}
+
+	denominator := math.Sqrt(normA * normB)
+
+	return sum / denominator
+
 }
