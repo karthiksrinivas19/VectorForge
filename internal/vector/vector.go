@@ -29,3 +29,26 @@ func NewCollection(name string, dim int) (*Collection, error) {
 		Vectors: make(map[string]*Vector),
 	}, nil
 }
+func NewVector(values [] float64, metadata map[string]string) (*Vector) {
+	return &Vector {
+		Values: values,
+		Metadata: metadata,	
+	}
+}
+
+func (c *Collection) Insert(id string, values []float64, metadata map[string]string)(string , error){
+	if id == ""{
+		return "", errors.New("collection name must not be empty")
+	}
+
+	if len(values) != c.Dim {
+		return "", errors.New("dimensions doesnt match")
+	}
+	if _, exists := c.Vectors[id]; exists {
+		return "", fmt.Errorf("vector %q already exists", id)
+	}
+	v := NewVector(values, metadata)
+	c.Vectors[id] =v 
+	return id , nil
+
+}
