@@ -2,7 +2,6 @@ package main
 
 import (
 	"fmt"
-
 	"vectorforge/internal/db"
 )
 
@@ -21,6 +20,16 @@ func main() {
 	fmt.Println(id5, err)
 	//call the topksearch function to find the top 3 most similar vectors to the query vector
 	scorecards, err := animals.TopkSearch([]float64{0.9, 0.1, 0.0, 0.2, 0.9}, 3)
+	filteredScorecards, errorxx := animals.TopkSearchFiltered([]float64{0.9, 0.1, 0.0, 0.2, 0.9}, 3, map[string]string {"kind":"carnivores"})
+	if errorxx != nil {
+		fmt.Println(errorxx)
+	}else {
+		fmt.Println("Top 3 most similar vectors to the query vector with filter:")
+		for _, scorecard := range filteredScorecards {
+			fmt.Printf("ID: %s, Score: %f\n", scorecard.ID, scorecard.Score)
+		}
+	}
+
 	if err != nil {
 		fmt.Println(err)
 	} else {

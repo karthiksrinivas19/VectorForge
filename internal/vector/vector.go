@@ -133,3 +133,41 @@ func  CosineSimilarity(a []float64, b []float64)float64 {
 	return sum / denominator
 
 }
+
+func (c *Collection) TopkSearchFiltered(queryVector []float64, k int , filters map[string]string) ([]ScoreCard, error){
+	if(len(queryVector) != c.Dim ){
+		return nil, fmt.Errorf("query has dimension %d, want %d", len(queryVector), c.Dim)
+	}
+	if k <= 0 {
+		return nil, fmt.Errorf("k must be positive, got %d", k)
+	}
+	if len(filters)==0 {
+		return c.TopkSearch(queryVector,k)
+	}
+	results := make([]ScoreCard, 0, len(c.Vectors))
+	for id, v := range c.Vectors {
+    matches := true
+    for key, want := range filters {
+        got, ok := v.Metadata[key]
+        if !ok || got != want {
+            matches = false
+            break
+        }
+    }
+    if matches {
+        results = append(results, ScoreCard{id, v.Values, CosineSimilarity(v.Values, queryVector)})
+    }
+}
+sort.Slice(results, func(i, j int) bool{
+		if results[i].Score == results[j].Score {
+			return results[i].ID < results[j].ID // stable tie-break
+		}
+		return results[i].Score > results[j].Score
+	})
+
+	if k > len(results) {
+		k = len(results)
+	}
+	return results[:k], nil
+}
+
