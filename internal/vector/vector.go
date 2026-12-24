@@ -47,7 +47,7 @@ func NewVector(values []float64, metadata map[string]string) *Vector {
 
 func (c *Collection) Insert(id string, values []float64, metadata map[string]string) (string, error) {
 	if id == "" {
-		return "", errors.New("collection name must not be empty")
+		return "", errors.New("Vector id must not be empty")
 	}
 
 	if len(values) != c.Dim {
@@ -64,7 +64,7 @@ func (c *Collection) Insert(id string, values []float64, metadata map[string]str
 
 func (c *Collection) GetVector(id string) (*Vector, error) {
 	if _, exists := c.Vectors[id]; !exists {
-		return nil, fmt.Errorf("Vector with id %q", id)
+		return nil, fmt.Errorf("Vector with id %q doesnt exists", id)
 	}
 	return c.Vectors[id], nil
 
@@ -126,6 +126,9 @@ func  CosineSimilarity(a []float64, b []float64)float64 {
 	}
 
 	denominator := math.Sqrt(normA * normB)
+	if denominator == 0 {
+		return 0
+	}
 
 	return sum / denominator
 

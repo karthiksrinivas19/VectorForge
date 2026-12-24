@@ -41,5 +41,22 @@ func main() {
 		fmt.Println(cat.Values)
 		fmt.Println(cat.Metadata)
 	}
+	collections := database.ListCollection()
+	fmt.Println("Collections in database:")
+	for _, collection := range collections {
+		fmt.Println(collection)
+	}
+	err2 := database.DeleteCollection("animals")
+	if err2 != nil {
+		fmt.Print(err2)
+	} else {
+		fmt.Println("Collection deleted successfully")
+	}
+	collection, errorx := database.GetCollection("animals")
+	if errorx == nil {
+		fmt.Printf("Collection %s exists in database %s\n", collection.Name, database.Name)
+	} else {
+		fmt.Println("Collection does not exist")
+	}
 
 }
