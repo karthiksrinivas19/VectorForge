@@ -70,6 +70,18 @@ func (c *Collection) GetVector(id string) (*Vector, error) {
 
 }
 
+func (c *Collection) UpdateVector(id string, values []float64, metadata map[string]string) error {
+	if _, exists := c.Vectors[id]; !exists {
+		return fmt.Errorf("Vector with id %q doesnt exists", id)
+	}
+	if len(values) != c.Dim {
+		return fmt.Errorf("dimensions doesnt match")
+	}
+	c.Vectors[id].Values = values
+	c.Vectors[id].Metadata = metadata
+	return nil
+}
+
 func (c *Collection) Delete(id string) error {
 	if _, exists := c.Vectors[id]; !exists {
 		return fmt.Errorf("Vector with id %q doesnt exists", id)
